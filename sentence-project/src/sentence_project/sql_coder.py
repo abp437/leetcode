@@ -1,7 +1,7 @@
 import time
+
 import ollama
 import psycopg
-
 
 # ------------------------------------------
 # MODEL CONFIGURATION
@@ -19,7 +19,7 @@ DB_CONFIG = {
     "user": "postgres",
     "password": "the rock says",
     "host": "localhost",
-    "port": 5432
+    "port": 5432,
 }
 
 
@@ -126,7 +126,7 @@ response = ollama.generate(
     options={
         "temperature": 0,
         "num_predict": 256,
-    }
+    },
 )
 
 raw_sql = response["response"].strip()
@@ -156,9 +156,8 @@ if response.get("eval_duration"):
     print(f"Generation duration: {inference_time:.4f} seconds")
 
 if response.get("eval_count") and response.get("eval_duration"):
-    tokens_per_second = (
-        response["eval_count"] /
-        (response["eval_duration"] / 1_000_000_000)
+    tokens_per_second = response["eval_count"] / (
+        response["eval_duration"] / 1_000_000_000
     )
 
     print(f"Generation speed: {tokens_per_second:.2f} tokens/sec")
@@ -174,12 +173,10 @@ db_start = time.perf_counter()
 
 try:
     with psycopg.connect(**DB_CONFIG) as conn:
-
         # Enforce read-only transaction
         conn.execute("SET TRANSACTION READ ONLY")
 
         with conn.cursor() as cur:
-
             # Execute generated SQL
             cur.execute(generated_sql)
 

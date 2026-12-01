@@ -1,15 +1,13 @@
-
 import time
 
 # This is the Vector DB which stores the vectors created by Embedding models
 import chromadb
 
-# Embedding model
-from sentence_transformers import SentenceTransformer
-
 # Local LLM
 import ollama
 
+# Embedding model
+from sentence_transformers import SentenceTransformer
 
 # ------------------------------------------
 # TOTAL EXECUTION TIMER
@@ -116,10 +114,7 @@ print(f"Query embedding time: {end - start:.4f} seconds")
 
 start = time.perf_counter()
 
-results = collection.query(
-    query_embeddings=[query_embedding],
-    n_results=2
-)
+results = collection.query(query_embeddings=[query_embedding], n_results=2)
 
 end = time.perf_counter()
 
@@ -137,18 +132,13 @@ start = time.perf_counter()
 
 response = ollama.chat(
     model=LLM_MODEL,
-    messages=[
-        {
-            'role': 'user',
-            'content': 'Explain SQL JOINs with an example.'
-        }
-    ]
+    messages=[{"role": "user", "content": "Explain SQL JOINs with an example."}],
 )
 
 end = time.perf_counter()
 
 print("\nLLM Response:")
-print(response['message']['content'])
+print(response["message"]["content"])
 
 print(f"Ollama inference time: {end - start:.4f} seconds")
 
