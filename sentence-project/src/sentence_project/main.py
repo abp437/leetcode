@@ -4,8 +4,14 @@ import chromadb
 # This is the Embedding model which essentially converts information or text into vectors
 from sentence_transformers import SentenceTransformer
 
+# Local LLM
+import ollama
+
+# Ollama model used for generating answers
+LLM_MODEL = "qwen2.5-coder:3b"
+
 # The model to be used for Vector Embeddings, we can use others like Llama, GPT3.5, etc.
-model = SentenceTransformer("all-MiniLM-L6-v2")
+embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 
 client = chromadb.Client()
 
@@ -24,7 +30,7 @@ policies = [
 
 # Generate document embeddings, this is where the conversion to vectors happens
 # We're converting the text into numerical vectors - Embeddings
-embeddings = model.encode(policies).tolist()
+embeddings = embedding_model.encode(policies).tolist()
 
 print("Embeddings count:", len(embeddings))
 
@@ -41,7 +47,7 @@ collection.add(
 # We need to convert the query into embedding and then pass it on to the Database for query
 # Generate query embedding using the SAME model
 query = "Texas"
-query_embedding = model.encode(query).tolist()
+query_embedding = embedding_model.encode(query).tolist()
 
 # Query Vector DB -  ChromaDB
 # The amount of results we want to fetch
@@ -60,3 +66,16 @@ print(results["documents"])
 
 # The RAG Pipeline essentially contains something like this:
 # Source Docs => Chunking => Vector Embeddings => Vector DB
+
+
+response = ollama.chat(
+    model=LLM_MODEL,
+    messages=[
+        {
+            'role': 'user',
+            'content': 'Explain SQL JOINs with an example.'
+        }
+    ]
+)
+
+print(response['message']['content'])
