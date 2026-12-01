@@ -78,36 +78,41 @@ question = "Show me all users along with their todo lists and todo items."
 # ------------------------------------------
 
 prompt = f"""
-### Task
-Convert the user's natural-language question into a valid PostgreSQL query.
+You are a PostgreSQL expert.
 
-### Database Schema
+Your task is to generate SQL for the user's question.
+
+DATABASE SCHEMA:
 {schema}
 
-### User Question
+FOREIGN KEY RELATIONSHIPS:
+users.id = todo_lists.user_id
+todo_lists.id = todo_items.list_id
+
+QUESTION:
 {question}
 
-### Instructions
-- Generate one complete, executable PostgreSQL SELECT query.
-- Use the exact table and column names provided in the schema.
-- Use table aliases where appropriate.
-- Use correct JOIN conditions based on foreign-key relationships.
-- Use fully qualified column references to avoid ambiguity.
-- Never select the password column.
-- Return ONLY the SQL query.
+MANDATORY SQL RULES:
+1. Every JOIN between these tables MUST use the foreign key relationship.
+2. users must be joined to todo_lists using:
+   users.id = todo_lists.user_id
+3. todo_lists must be joined to todo_items using:
+   todo_lists.id = todo_items.list_id
+4. Use INNER JOIN or LEFT JOIN as appropriate.
+5. CROSS JOIN is STRICTLY FORBIDDEN.
+6. JOIN ... ON TRUE is STRICTLY FORBIDDEN.
+7. Never join unrelated tables.
+8. Never select the password column.
 
-### Strict Output Rules
-- Start directly with SELECT or WITH.
-- Do not include "Question 1", question numbering, or labels.
-- Do not repeat the user's question.
-- Do not include explanations or comments.
-- Do not include Markdown code fences.
-- Do not include execution times or additional text.
-- Do not generate INSERT, UPDATE, DELETE, DROP, or other modification statements.
+OUTPUT RULES:
+- Return one complete PostgreSQL SELECT statement.
+- Return SQL only.
+- No explanations.
+- No question numbering.
+- No Markdown formatting.
 
-### SQL Query:
+Generate the SQL now:
 """
-
 
 # ------------------------------------------
 # SQL GENERATION USING OLLAMA
