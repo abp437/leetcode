@@ -1,25 +1,7 @@
 import time
 import ollama
 import psycopg
-import re
 
-def clean_sql(sql):
-    # Remove Markdown code fences
-    sql = re.sub(r"```sql|```", "", sql, flags=re.IGNORECASE)
-
-    # Find the first SQL statement
-    match = re.search(
-        r"\b(SELECT|WITH)\b",
-        sql,
-        flags=re.IGNORECASE
-    )
-
-    if not match:
-        raise ValueError("No valid SQL query found in model response.")
-
-    sql = sql[match.start():].strip()
-
-    return sql
 
 # ------------------------------------------
 # MODEL CONFIGURATION
@@ -57,6 +39,31 @@ Columns:
 - provider_id: text
 - first_name: text
 - last_name: text
+
+
+Table: public.todo_lists
+
+Columns:
+- id: integer, primary key
+- user_id: integer, foreign key references users(id), not null
+- title: text, not null
+- created_at: timestamp
+
+
+Table: public.todo_items
+
+Columns:
+- id: integer, primary key
+- list_id: integer, foreign key references todo_lists(id), not null
+- content: text, not null
+- completed: boolean, not null, default false
+- created_at: timestamp
+
+
+Relationships:
+
+- users.id -> todo_lists.user_id (One-to-Many)
+- todo_lists.id -> todo_items.list_id (One-to-Many)
 """
 
 
@@ -64,8 +71,7 @@ Columns:
 # USER QUESTION
 # ------------------------------------------
 
-question = "Show me all users."
-
+question = "Show me all users along with their todo lists and todo items."
 
 # ------------------------------------------
 # PROMPT ENGINEERING
@@ -73,23 +79,33 @@ question = "Show me all users."
 
 prompt = f"""
 ### Task
-Generate a PostgreSQL query for the user's question.
+Convert the user's natural-language question into a valid PostgreSQL query.
 
 ### Database Schema
 {schema}
 
-### Question
+### User Question
 {question}
 
-### Rules
-- Return ONLY executable PostgreSQL SQL.
-- Start your response with SELECT or WITH.
-- Do not include variable assignments.
-- Do not include labels or explanations.
-- Do not use Markdown code fences.
+### Instructions
+- Generate one complete, executable PostgreSQL SELECT query.
+- Use the exact table and column names provided in the schema.
+- Use table aliases where appropriate.
+- Use correct JOIN conditions based on foreign-key relationships.
+- Use fully qualified column references to avoid ambiguity.
 - Never select the password column.
+- Return ONLY the SQL query.
 
-SQL:
+### Strict Output Rules
+- Start directly with SELECT or WITH.
+- Do not include "Question 1", question numbering, or labels.
+- Do not repeat the user's question.
+- Do not include explanations or comments.
+- Do not include Markdown code fences.
+- Do not include execution times or additional text.
+- Do not generate INSERT, UPDATE, DELETE, DROP, or other modification statements.
+
+### SQL Query:
 """
 
 
@@ -103,13 +119,17 @@ response = ollama.generate(
     model=LLM_MODEL,
     prompt=prompt,
     options={
-        "temperature": 0
+        "temperature": 0,
+        "num_predict": 256,
     }
 )
 
-end = time.perf_counter()
+raw_sql = response["response"].strip()
 
-generated_sql = clean_sql(response["response"])
+# Reconstruct the SQL prefix supplied in the prompt
+generated_sql = raw_sql
+
+end = time.perf_counter()
 
 print("\nGenerated SQL Query:")
 print(generated_sql)
