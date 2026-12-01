@@ -1,0 +1,47 @@
+There are different types of data stores that every app uses. A SQL database like Postgres for sure. Then followed by either Graph databases like Neo4j or Documents database like MongoDB or many more types of DBs like Time Series, etc. But Vector DB or Vector Store is the new addition to them, which is typically required by RAG.
+
+RAG is actually a Pipeline. LangChain provides tools to effectively build that pipeline.
+
+The major steps in RAG from scratch are:
+  Indexing Docs => Makes docs easy to retrieve
+  Retrieval => Retrieves docs from Vector DB based on Cosine Similarity & Cosine Distance
+  Generation =>
+
+Steps for getting an answer from RAG:
+  Query translation -> Decompose the query into multiple ones
+  Routing -> Route it to the proper database
+  Query Construction -> Translate the query from natural language to database language supported by DB
+  Database Queries -> Databse gets info
+  Retrieval -> Use private docs if necessary for getting more info
+  LLM -> Pass the relevant Prompt along with retrieved info tothe LLM
+  Answer Generated -> LLM finally provides the answer
+
+Indexing:
+  For indexing, we take text documents and compress them down into numerical representations which will then be stored into Vector DB.
+  Numerical representation of documents is efficient than text representation, because text based documents can perform exact matches based on regexes, but can't perform semantic(meaning based) searches which vector databases can do. So, thus conversion of those docs from text based to numerical based is much more efficient for semantic search if we want to implement proper RAG.
+
+  So, in order to do it, we need to convert them. That conversion process which essentially is converting the text to vectors is called Embedding and the entities which does that is known as Embedding Model.
+  But Embedding Models have limited Context Windows, so to process the full documents we need to split them into chunks, which will then be provided to Embedding Model for conversion which will then store them into Vector DB for Semantic Search.
+
+  These stored docs are then added to the index in the Vector DB.
+  When given a question, the index performs a similarity search, which internally uses Cosine Similarity search, also, Cosine Distance Search.
+
+Retrieval:
+  Now, the Cosine Similarity is basically a search mechanism for vector space.
+    Cosine Similarity => Angle between vectors
+    Cosine Distance => Distance between vectors
+  We all know that Embedding models don't operate in 2d or 3d. They operate in multi dimensional spaces.
+  A sample was 384 dimensions. But actual production ones use thousands of dimensions.
+  A Vector Database like ChromaDB uses multi dimensions in it. They use both a combination of both Cosine distance and similarity in them for performing an actual search.
+  It's like KNN - K Nearest Neighbour search.
+
+Generation:
+  Based on the documents which we have retrieved, we stuff them into our prompt to be provided to the LLM.
+  A prompt in our case is essentially = Context + Question.
+  Then that's provided to an LLM which then outputs us the answer using String Output Parser.
+
+LangChain has it's own expression language which is LCEL - LangChain Expression Language.
+That language is essentially responsible for creating chains inside LangChain.
+We can then invoke that chain in place. For example, we can add our prompt and our chosen LLM to the chain and then invoke that chain using our docs as context and our question to generate an answer for us.
+
+The above is the very basic RAG pipeline that anyone can implement. It involves just documents based chats, but ignores all of the SQL based answers or even GraphDBs, etc which are actually very important use cases for us.

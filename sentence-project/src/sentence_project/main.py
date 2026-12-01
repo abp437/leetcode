@@ -50,3 +50,13 @@ results = collection.query(query_embeddings=[query_embedding], n_results=2)
 
 # This is the result which says which document really matches our query
 print(results["documents"])
+
+# When dealing with large documents, chunking becomes important.
+# Because embedding models have got limitations, when it comes to processing large amounts of text.
+# Instead of embedding an entire document as one vector.
+# We split it into smaller chunks and generate embeddings for each chunk.
+# Langchain provides it's own chunking tools which is essentially for large docs.
+# Langchain is a framework which provides us with all the essential tools to create a RAG App.
+
+# The RAG Pipeline essentially contains something like this:
+# Source Docs => Chunking => Vector Embeddings => Vector DB

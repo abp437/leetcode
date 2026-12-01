@@ -1,6 +1,9 @@
 # Python Cache files
 __pycache__
 
+# Python Virtual Env files
+.venv
+
 # Shared Object files
 basic_calc.so
 
