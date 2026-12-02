@@ -1,3 +1,6 @@
+from typing import TypedDict
+
+# Dictionaries needs to have the keys as strings. We can't have them like we have in JS.
 # Literal declaration
 person = {
     "name": "Akshay",
@@ -46,3 +49,22 @@ print(f"Before merge: {copy_person}")
 # But the clashing key-value pairs are replaced with the latest one
 copy_person.update(person)
 print(f"After merge: {copy_person}")
+
+
+# A Typed Dictionary helps us maintain consistent structure of a dictionary, especially when used in Lists
+# We need to implement them as a class.
+class Person(TypedDict):
+    name: str
+    age: int
+    gender: str
+
+
+saheb = Person(name="Balasaheb", age=69, gender="Male")
+aau_saheb = Person(name="Saraswati", age=60, gender="Female")
+
+# Below will technically work as a dictionary but will show an error in the Code Editor
+# because it is incompatible with the defined Typed Dict structure
+bunty_dada = Person(name="Sourabh", weight=90)
+
+print(saheb)
+print(bunty_dada)

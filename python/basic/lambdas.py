@@ -1,5 +1,10 @@
 from collections.abc import Callable
 
+# Lambdas are small functions which are used extensively by experienced programmers.
+
+nums = [1, 2, 3, 4, 5]
+squares: list[int] = list(map(lambda x: x * x, nums))
+
 # Single Arg
 add10: Callable[[int], int] = lambda x: x + 10
 
