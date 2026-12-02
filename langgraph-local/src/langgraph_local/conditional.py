@@ -1,21 +1,22 @@
+from typing import Literal, TypedDict
 
-from typing import TypedDict, Literal
+from langgraph.graph import END, START, StateGraph
 
-from langgraph.graph import StateGraph, START, END
+TicketCategory = Literal["technical", "billing", "general"]
 
 
 # 1. Define shared state
 class TicketState(TypedDict):
     customer_name: str
     issue: str
-    category: str
+    category: TicketCategory
     assigned_department: str
     response: str
 
 
 # 2. Classification node
 def classify_ticket(state: TicketState) -> dict:
-    """Classify the customer's issue."""
+    """Classify the customer issue based on keywords."""
 
     issue = state["issue"].lower()
 
@@ -28,43 +29,43 @@ def classify_ticket(state: TicketState) -> dict:
     else:
         category = "general"
 
-    return {
-        "category": category
-    }
+    return {"category": category}
 
 
 # 3. Conditional routing function
-def route_ticket(
-    state: TicketState
-) -> Literal["technical", "billing", "general"]:
+def route_ticket(state: TicketState) -> TicketCategory:
+    """Route the ticket based on its category."""
 
     return state["category"]
 
 
 # 4. Technical support node
 def technical_support(state: TicketState) -> dict:
+    """Assign the ticket to Technical Support."""
 
     return {
         "assigned_department": "Technical Support",
-        "response": "Your issue has been assigned to Technical Support."
+        "response": "Your issue has been assigned to Technical Support.",
     }
 
 
 # 5. Billing support node
 def billing_support(state: TicketState) -> dict:
+    """Assign the ticket to the Billing Department."""
 
     return {
         "assigned_department": "Billing Department",
-        "response": "Your issue has been assigned to Billing."
+        "response": "Your issue has been assigned to Billing.",
     }
 
 
 # 6. Customer care node
 def customer_care(state: TicketState) -> dict:
+    """Assign the ticket to Customer Care."""
 
     return {
         "assigned_department": "Customer Care",
-        "response": "Your issue has been assigned to Customer Care."
+        "response": "Your issue has been assigned to Customer Care.",
     }
 
 
@@ -90,8 +91,8 @@ builder.add_conditional_edges(
     {
         "technical": "technical_support",
         "billing": "billing_support",
-        "general": "customer_care"
-    }
+        "general": "customer_care",
+    },
 )
 
 
@@ -106,13 +107,15 @@ graph = builder.compile()
 
 
 # 13. Execute workflow
-result = graph.invoke({
-    "customer_name": "Akshay",
-    "issue": "I am facing a payment issue.",
-    "category": "",
-    "assigned_department": "",
-    "response": ""
-})
+result = graph.invoke(
+    {
+        "customer_name": "Akshay",
+        "issue": "I am facing a payment issue.",
+        "category": "general",
+        "assigned_department": "",
+        "response": "",
+    }
+)
 
 
 # 14. Print result
@@ -123,6 +126,7 @@ print(result)
 # 15. Print Mermaid visualization
 print("\nGraph Visualization:")
 print(graph.get_graph().draw_mermaid())
+
 
 # Generate a PNG image of the Graph
 png_data = graph.get_graph().draw_mermaid_png()
