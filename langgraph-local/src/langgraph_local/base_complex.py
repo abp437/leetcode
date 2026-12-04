@@ -5,6 +5,8 @@ from langgraph.graph import END, START, StateGraph
 
 
 class AgentState(TypedDict):
+    """Defines the shared state maintained throughout the guessing workflow."""
+
     name: str
     guesses: list[int]
     attempts: int
@@ -13,20 +15,20 @@ class AgentState(TypedDict):
     secret_num: int
 
 
-# Set up everything to the base
 def setup(state: AgentState) -> dict:
+    """Initializes the secret number, greeting, guesses, and attempt counter."""
+
     return {
-        "secret_num": random.randint(0, 20),
+        "secret_num": random.randint(state["lower_bound"], state["upper_bound"]),
         "name": f"Hey, {state['name']}!",
         "guesses": [],
         "attempts": 0,
-        "lower_bound": 0,
-        "upper_bound": 20,
     }
 
 
-# Will do the guess
 def guess(state: AgentState) -> dict:
+    """Generates a random guess and updates the guesses and attempts."""
+
     current_guess = random.randint(state["lower_bound"], state["upper_bound"])
 
     return {
@@ -35,8 +37,9 @@ def guess(state: AgentState) -> dict:
     }
 
 
-# Checks whether the last guess was higher than upper bound or lower than lower bound and updates the next bounds for guesses
 def hint(state: AgentState) -> dict:
+    """Updates the guessing boundaries based on the latest guess."""
+
     last_guess = state["guesses"][-1]
 
     if last_guess > state["secret_num"]:
@@ -52,19 +55,27 @@ def hint(state: AgentState) -> dict:
     return {}
 
 
-# Decides whether the guess was correct and exits or continues guessing
-def should_continue_guess(state: AgentState):
-    if state["attempts"] == 7 or state["secret_num"] == state["guesses"][-1]:
+def should_continue_guess(state: AgentState) -> str:
+    """Determines whether to continue guessing or terminate the workflow."""
+
+    if state["guesses"][-1] == state["secret_num"]:
         return "exit"
+
+    if state["attempts"] >= 7:
+        return "exit"
+
     return "continue"
 
 
+# Initialize the state graph
 builder = StateGraph(AgentState)
 
+# Register graph nodes
 builder.add_node("setup", setup)
 builder.add_node("guess", guess)
 builder.add_node("hint", hint)
 
+# Define graph execution flow
 builder.add_edge(START, "setup")
 builder.add_edge("setup", "guess")
 builder.add_edge("guess", "hint")
@@ -72,9 +83,10 @@ builder.add_conditional_edges(
     "hint", should_continue_guess, {"continue": "guess", "exit": END}
 )
 
-
+# Compile the graph
 graph = builder.compile()
 
+# Execute the graph with the initial state
 result = graph.invoke(
     {
         "name": "Akshay Pawar",
