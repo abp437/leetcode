@@ -8,42 +8,26 @@ from langgraph.graph import END, START, StateGraph
 # 1. Load Prompts
 # ==========================================
 
-PROMPT_FILE = Path(__file__).parent / "prompts.md"
+PROMPT_DIR = Path(__file__).parent / "prompts"
 
 
-def load_prompts() -> dict[str, str]:
-    """Load system prompts from Markdown file."""
+def load_prompt(filename: str) -> str:
+    """Load an individual agent prompt."""
 
-    content = PROMPT_FILE.read_text(encoding="utf-8")
+    prompt_file = PROMPT_DIR / filename
 
-    sections = {
-        "classification": "## 1. Classification Prompt",
-        "coding": "## 2. Coding Agent Prompt",
-        "general": "## 3. General Reasoning Agent Prompt",
-    }
+    if not prompt_file.exists():
+        raise FileNotFoundError(f"Prompt file not found: {prompt_file}")
 
-    prompts = {}
-
-    for key, heading in sections.items():
-        start = content.find(heading)
-
-        if start == -1:
-            raise ValueError(f"Prompt section not found: {heading}")
-
-        start += len(heading)
-
-        # Find next section or end of file
-        end = content.find("\n## ", start)
-
-        if end == -1:
-            end = len(content)
-
-        prompts[key] = content[start:end].strip()
-
-    return prompts
+    return prompt_file.read_text(encoding="utf-8").strip()
 
 
-PROMPTS = load_prompts()
+# Load all prompts
+CLASSIFIER_PROMPT = load_prompt("classifier.md")
+
+CODING_PROMPT = load_prompt("coding_agent.md")
+
+REASONING_PROMPT = load_prompt("reasoning_agent.md")
 
 
 # ==========================================
@@ -76,7 +60,7 @@ reasoning_llm = ChatOllama(
 
 class AgentState(TypedDict):
     question: str
-    task_type: str
+    task_type: Literal["CODING", "GENERAL", ""]
     answer: str
 
 
@@ -92,7 +76,7 @@ def classify_question(state: AgentState) -> dict:
 
     response = classifier_llm.invoke(
         [
-            ("system", PROMPTS["classification"]),
+            ("system", CLASSIFIER_PROMPT),
             ("human", state["question"]),
         ]
     )
@@ -102,10 +86,10 @@ def classify_question(state: AgentState) -> dict:
     print(f"\n[DEBUG] Raw classification: {result}")
 
     # Validate classification output
-    if result == "CODING":
+    if result.startswith("CODING"):
         task_type = "CODING"
 
-    elif result == "GENERAL":
+    elif result.startswith("GENERAL"):
         task_type = "GENERAL"
 
     else:
@@ -130,7 +114,7 @@ def coding_agent(state: AgentState) -> dict:
 
     for chunk in coding_llm.stream(
         [
-            ("system", PROMPTS["coding"]),
+            ("system", CODING_PROMPT),
             ("human", state["question"]),
         ]
     ):
@@ -164,7 +148,7 @@ def reasoning_agent(state: AgentState) -> dict:
 
     for chunk in reasoning_llm.stream(
         [
-            ("system", PROMPTS["general"]),
+            ("system", REASONING_PROMPT),
             ("human", state["question"]),
         ]
     ):
