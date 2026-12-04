@@ -1,19 +1,68 @@
-
-from typing import TypedDict, Literal
+from pathlib import Path
+from typing import Literal, TypedDict
 
 from langchain_ollama import ChatOllama
-from langgraph.graph import START, END, StateGraph
+from langgraph.graph import END, START, StateGraph
+
+# ==========================================
+# 1. Load Prompts
+# ==========================================
+
+PROMPT_FILE = Path(__file__).parent / "prompts.md"
+
+
+def load_prompts() -> dict[str, str]:
+    """Load system prompts from Markdown file."""
+
+    content = PROMPT_FILE.read_text(encoding="utf-8")
+
+    sections = {
+        "classification": "## 1. Classification Prompt",
+        "coding": "## 2. Coding Agent Prompt",
+        "general": "## 3. General Reasoning Agent Prompt",
+    }
+
+    prompts = {}
+
+    for key, heading in sections.items():
+        start = content.find(heading)
+
+        if start == -1:
+            raise ValueError(f"Prompt section not found: {heading}")
+
+        start += len(heading)
+
+        # Find next section or end of file
+        end = content.find("\n## ", start)
+
+        if end == -1:
+            end = len(content)
+
+        prompts[key] = content[start:end].strip()
+
+    return prompts
+
+
+PROMPTS = load_prompts()
 
 
 # ==========================================
-# 1. Initialize Local LLMs
+# 2. Initialize Local LLMs
 # ==========================================
 
+# Lightweight model for classification
 classifier_llm = ChatOllama(
+    model="qwen2.5:0.5b",
+    temperature=0,
+)
+
+# Specialized model for programming questions
+coding_llm = ChatOllama(
     model="qwen2.5-coder:3b",
     temperature=0,
 )
 
+# Reasoning model for general questions
 reasoning_llm = ChatOllama(
     model="deepseek-r1:1.5b",
     temperature=0,
@@ -21,8 +70,9 @@ reasoning_llm = ChatOllama(
 
 
 # ==========================================
-# 2. Define Shared State
+# 3. Define Shared State
 # ==========================================
+
 
 class AgentState(TypedDict):
     question: str
@@ -31,171 +81,120 @@ class AgentState(TypedDict):
 
 
 # ==========================================
-# 3. Classification Node
+# 4. Classification Node
 # ==========================================
 
+
 def classify_question(state: AgentState) -> dict:
-    """Classifies the user's question."""
+    """Classifies the user's question using Qwen 0.5B."""
 
-    print("\n[Qwen 2.5 Coder] Classifying question...")
+    print("\n[Qwen 2.5 0.5B] Classifying question...")
 
-    response = classifier_llm.invoke([
-        (
-            "system",
-            """
-            You are a question classification system.
-
-            Classify the user's question into exactly one category:
-
-            CODING:
-            - Programming questions
-            - Python, Java, C++, etc.
-            - Algorithms and data structures
-            - Debugging and code explanations
-
-            GENERAL:
-            - Everything else
-            - Mathematics and logical reasoning
-            - General knowledge
-            - Conceptual explanations
-
-            Return ONLY one word:
-            CODING or GENERAL.
-
-            Do not explain your classification.
-            """
-        ),
-        (
-            "human",
-            state["question"]
-        )
-    ])
+    response = classifier_llm.invoke(
+        [
+            ("system", PROMPTS["classification"]),
+            ("human", state["question"]),
+        ]
+    )
 
     result = response.content.strip().upper()
 
-    print(f"[Qwen] Raw classification: {result}")
+    print(f"\n[DEBUG] Raw classification: {result}")
 
-    task_type = (
-        "CODING" if result.startswith("CODING") else "GENERAL"
-    )
+    # Validate classification output
+    if result == "CODING":
+        task_type = "CODING"
+
+    elif result == "GENERAL":
+        task_type = "GENERAL"
+
+    else:
+        raise ValueError(f"Unexpected classification response: {result}")
 
     print(f"[Qwen] Selected category: {task_type}")
 
-    return {
-        "task_type": task_type
-    }
+    return {"task_type": task_type}
 
 
 # ==========================================
-# 4. Coding Agent Node
+# 5. Coding Agent Node
 # ==========================================
+
 
 def coding_agent(state: AgentState) -> dict:
-    """Uses Qwen to answer programming questions."""
+    """Uses Qwen Coder 3B to answer programming questions."""
 
-    print("\n[Qwen 2.5 Coder] Solving coding question...")
+    print("\n[Qwen 2.5 Coder 3B] Solving coding question...")
 
-    response = classifier_llm.invoke([
-        (
-            "system",
-            """
-            You are an expert Python programming tutor.
-
-            Your job is to solve the user's programming question.
-
-            Follow these instructions:
-            1. Answer the question directly.
-            2. Never repeat the question as your answer.
-            3. Provide working Python code whenever appropriate.
-            4. Explain the code step by step.
-            5. Include examples where useful.
-            6. Do not ask unnecessary follow-up questions.
-
-            Always provide a meaningful answer.
-            """
-        ),
-        (
-            "human",
-            state["question"]
-        )
-    ])
+    response = coding_llm.invoke(
+        [
+            ("system", PROMPTS["coding"]),
+            ("human", state["question"]),
+        ]
+    )
 
     answer = response.content.strip()
-
-    print("\n[Qwen] Generated response:")
-    print(answer)
 
     if not answer:
-        answer = "Qwen returned an empty response."
+        answer = "Qwen Coder returned an empty response."
 
-    return {
-        "answer": answer
-    }
+    print("\n[Qwen Coder] Generated response:")
+    print(answer)
+
+    return {"answer": answer}
 
 
 # ==========================================
-# 5. General Reasoning Agent Node
+# 6. General Reasoning Agent Node
 # ==========================================
+
 
 def reasoning_agent(state: AgentState) -> dict:
-    """Uses DeepSeek R1 to answer general questions."""
+    """Uses DeepSeek R1 1.5B to answer general questions."""
 
-    print("\n[DeepSeek R1] Reasoning through question...")
+    print("\n[DeepSeek R1 1.5B] Reasoning through question...")
 
-    response = reasoning_llm.invoke([
-        (
-            "system",
-            """
-            You are a helpful AI reasoning assistant.
-
-            Your job is to solve the user's question.
-
-            Follow these instructions:
-            1. Understand the actual question.
-            2. Think carefully before answering.
-            3. Provide a direct and accurate answer.
-            4. Explain concepts in simple language.
-            5. Include examples wherever appropriate.
-            6. Never simply repeat the user's question.
-
-            Always provide a meaningful final answer.
-            """
-        ),
-        (
-            "human",
-            state["question"]
-        )
-    ])
+    response = reasoning_llm.invoke(
+        [
+            ("system", PROMPTS["general"]),
+            ("human", state["question"]),
+        ]
+    )
 
     answer = response.content.strip()
-
-    print("\n[DeepSeek] Generated response:")
-    print(answer)
 
     if not answer:
         answer = "DeepSeek returned an empty response."
 
-    return {
-        "answer": answer
-    }
+    print("\n[DeepSeek] Generated response:")
+    print(answer)
+
+    return {"answer": answer}
 
 
 # ==========================================
-# 6. Conditional Routing
+# 7. Conditional Routing
 # ==========================================
+
 
 def route_question(
-    state: AgentState
+    state: AgentState,
 ) -> Literal["coding", "general"]:
 
+    print("\n[Router] Checking classification...")
+
     if state["task_type"] == "CODING":
+        print("[Router] Sending to Coding Agent")
+
         return "coding"
+
+    print("[Router] Sending to General Reasoning Agent")
 
     return "general"
 
 
 # ==========================================
-# 7. Build LangGraph Workflow
+# 8. Build LangGraph Workflow
 # ==========================================
 
 builder = StateGraph(AgentState)
@@ -214,7 +213,7 @@ builder.add_conditional_edges(
     {
         "coding": "coding_agent",
         "general": "reasoning_agent",
-    }
+    },
 )
 
 builder.add_edge("coding_agent", END)
@@ -222,15 +221,16 @@ builder.add_edge("reasoning_agent", END)
 
 
 # ==========================================
-# 8. Compile Graph
+# 9. Compile Graph
 # ==========================================
 
 graph = builder.compile()
 
 
 # ==========================================
-# 9. Execute Agent
+# 10. Execute Agent
 # ==========================================
+
 
 def run_agent(question: str):
 
@@ -238,18 +238,20 @@ def run_agent(question: str):
     print("STARTING MULTI-MODEL AGENT")
     print("=" * 50)
 
-    result = graph.invoke({
-        "question": question,
-        "task_type": "",
-        "answer": "",
-    })
+    result = graph.invoke(
+        {
+            "question": question,
+            "task_type": "",
+            "answer": "",
+        }
+    )
 
     print("\n" + "=" * 50)
     print("FINAL RESULT")
     print("=" * 50)
 
     print("\nQuestion:", result["question"])
-    print("Selected Model:", result["task_type"])
+    print("Selected Category:", result["task_type"])
     print("\nAnswer:\n")
     print(result["answer"])
 
@@ -257,28 +259,29 @@ def run_agent(question: str):
 
 
 # ==========================================
-# 10. Main Execution
+# 11. Main Execution
 # ==========================================
 
 if __name__ == "__main__":
-
     # Test 1: Coding question
-    run_agent(
-        "Explain recursion in Python with a working example."
-    )
+    run_agent("Explain recursion in Python with a working example.")
 
     # Test 2: General reasoning question
-    # run_agent(
-    #     "A farmer has 17 sheep. All but 9 die. "
-    #     "How many sheep are left? Explain."
-    # )
+    # run_agent("A farmer has 17 sheep. All but 9 die. How many sheep are left? Explain.")
 
     # Test 3: General knowledge question
-    # run_agent(
-    #     "What is the difference between AI and machine learning?"
-    # )
+    # run_agent("What is the difference between AI and machine learning?")
 
-    # Display Mermaid visualization
+    # Test 4: Mathematics
+    # run_agent("What is 125 multiplied by 24?")
+
+    # Test 5: Programming
+    # run_agent("Write a Python function to check whether a number is prime.")
+
+    # ======================================
+    # Graph Visualization
+    # ======================================
+
     print("\n" + "=" * 50)
     print("GRAPH VISUALIZATION")
     print("=" * 50)
@@ -288,7 +291,9 @@ if __name__ == "__main__":
     # Generate PNG
     png_data = graph.get_graph().draw_mermaid_png()
 
-    with open("multi_model_graph.png", "wb") as file:
+    output_file = Path(__file__).parent / "multi_model_graph.png"
+
+    with open(output_file, "wb") as file:
         file.write(png_data)
 
-    print("\nGraph saved as multi_model_graph.png")
+    print(f"\nGraph saved as {output_file}")
