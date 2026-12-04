@@ -124,22 +124,28 @@ def classify_question(state: AgentState) -> dict:
 def coding_agent(state: AgentState) -> dict:
     """Uses Qwen Coder 3B to answer programming questions."""
 
-    print("\n[Qwen 2.5 Coder 3B] Solving coding question...")
+    print("\n[Qwen 2.5 Coder 3B] Solving coding question...\n")
 
-    response = coding_llm.invoke(
+    answer_parts = []
+
+    for chunk in coding_llm.stream(
         [
             ("system", PROMPTS["coding"]),
             ("human", state["question"]),
         ]
-    )
+    ):
+        content = chunk.content
 
-    answer = response.content.strip()
+        if isinstance(content, str):
+            print(content, end="", flush=True)
+            answer_parts.append(content)
+
+    answer = "".join(answer_parts).strip()
 
     if not answer:
         answer = "Qwen Coder returned an empty response."
 
-    print("\n[Qwen Coder] Generated response:")
-    print(answer)
+    print("\n")
 
     return {"answer": answer}
 
@@ -152,22 +158,28 @@ def coding_agent(state: AgentState) -> dict:
 def reasoning_agent(state: AgentState) -> dict:
     """Uses DeepSeek R1 1.5B to answer general questions."""
 
-    print("\n[DeepSeek R1 1.5B] Reasoning through question...")
+    print("\n[DeepSeek R1 1.5B] Reasoning through question...\n")
 
-    response = reasoning_llm.invoke(
+    answer_parts = []
+
+    for chunk in reasoning_llm.stream(
         [
             ("system", PROMPTS["general"]),
             ("human", state["question"]),
         ]
-    )
+    ):
+        content = chunk.content
 
-    answer = response.content.strip()
+        if isinstance(content, str):
+            print(content, end="", flush=True)
+            answer_parts.append(content)
+
+    answer = "".join(answer_parts).strip()
 
     if not answer:
         answer = "DeepSeek returned an empty response."
 
-    print("\n[DeepSeek] Generated response:")
-    print(answer)
+    print("\n")
 
     return {"answer": answer}
 
