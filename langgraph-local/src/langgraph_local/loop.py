@@ -48,12 +48,12 @@ result = graph.invoke(
 
 print(result)
 
-# # Print Mermaid visualization on console
-# print("\nGraph Visualization:")
-# print(graph.get_graph().draw_mermaid())
-#
-# # Generate a PNG image of the Graph
-# png_data = graph.get_graph().draw_mermaid_png()
-#
-# with open("graph.png", "wb") as file:
-#     file.write(png_data)
+# Print Mermaid visualization on console
+print("\nGraph Visualization:")
+print(graph.get_graph().draw_mermaid())
+
+# Generate a PNG image of the Graph
+png_data = graph.get_graph().draw_mermaid_png()
+
+with open("graph.png", "wb") as file:
+    file.write(png_data)
