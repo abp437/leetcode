@@ -2,6 +2,10 @@ from typing import Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+# Apart from the START, END nodes, we'll be creating Router node for applying conditions &route the flow of data
+# A router node is used to handle decision making and control graph flow
+# We use the add_conditional_edges method for it
+
 TicketCategory = Literal["technical", "billing", "general"]
 
 

@@ -1,6 +1,7 @@
 from typing import Dict, TypedDict
 
 # Think of it like a framework which helps you design and manage the flow of tasks, using a Graoh structure
+# Here, START & END are nodes
 from langgraph.graph import END, START, StateGraph
 
 
