@@ -4,13 +4,16 @@ from typing import Annotated, Sequence, TypedDict
 
 # BaseMessage is the foundational message for all types of messages
 # SystemMessage for providing instructions to an LLM
-# Passes data back to an LLM after it calls a tool such as content and the
+# Passes data back to an LLM after it calls a tool such as content
 from langchain_core.messages import (
     BaseMessage,
     HumanMessage,
     SystemMessage,
     ToolMessage,
 )
+
+# Tools primarily extend the built-in capabilities of LLMs, it's essentially like attaching extra functions to LLMs.
+# However, adding more tools doesn't mean that it would consume lesser tokens.
 from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, StateGraph
@@ -21,7 +24,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
 llm = ChatOllama(
-    model="qwen2.5:0.5b",
+    model="deepseek-r1:1.5b",
     temperature=0,
     repeat_penalty=1.2,
 )
@@ -41,27 +44,30 @@ def should_continue(state: AgentState) -> str:
     return "continue"
 
 
+# Tools extend what an LLM can do beyond its built-in language-generation capabilities.
+# DocStrings play a vital part in tool functions & tool calls.
+# If a function with a @tool decorator doesn't have a DocString, then it's not treated as a tool and won't work at all.
 @tool
 def add(a: int, b: int):
-    """This is an addition function that adds 2 numbers together"""
+    """Add two numbers."""
     return a + b
 
 
 @tool
 def subtract(a: int, b: int):
-    """This is a subtraction function that subtracts 2 numbers from each other"""
+    """Subtract two numbers."""
     return a - b
 
 
 @tool
 def multiply(a: int, b: int):
-    """This is a multiplication function that multiplies 2 numbers with each other"""
+    """Multiply two numbers."""
     return a * b
 
 
 @tool
 def divide(a: int, b: int):
-    """This is a division function that divides 2 numbers from each other"""
+    """Divide two numbers."""
     return a / b
 
 
@@ -106,5 +112,13 @@ builder.add_edge("tools", "our_agent")
 
 graph = builder.compile()
 
-result = graph.invoke({"messages": [HumanMessage(content="Add 3 and 4")]})
+result = graph.invoke(
+    {
+        "messages": [
+            HumanMessage(
+                content="Add 3 and 4. Add 23 & 45. Multiply 23 by 53."
+            )
+        ]
+    }
+)
 print(result["messages"][-1].content)
