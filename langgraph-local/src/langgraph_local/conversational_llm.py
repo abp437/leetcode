@@ -58,7 +58,8 @@ class AgentState(TypedDict):
 # Stream LLM
 def process(state: AgentState):
     """Stream the LLM response, print chunks, and collect the complete answer."""
-    answer_parts = []
+    print("AI: ")
+    answer_parts = [""]
 
     for chunk in llm.stream(
         [
@@ -87,5 +88,9 @@ builder.add_edge("process", END)
 
 agent = builder.compile()
 
-my_question = input("Enter any question you wanna ask:\n")
-agent.invoke({"messages": my_question})
+name = input("Enter your name: ")
+my_question = input(f"Ask Something to AI {name}:\n")
+
+while my_question != "exit":
+    agent.invoke({"messages": my_question})
+    my_question = input(f"Ask Something to AI {name}:\n")
