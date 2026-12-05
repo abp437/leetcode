@@ -1,13 +1,13 @@
 from pathlib import Path
 from typing import Literal, TypedDict
 
+# LangGraph is built on top of LangChain, thus we are able to access LangChain functions inside LangGraph
 from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, StateGraph
 
 # ==========================================
 # 1. Load Prompts
 # ==========================================
-
 PROMPT_DIR = Path(__file__).parent / "prompts"
 
 
@@ -24,9 +24,7 @@ def load_prompt(filename: str) -> str:
 
 # Load all prompts
 CLASSIFIER_PROMPT = load_prompt("classifier.md")
-
 CODING_PROMPT = load_prompt("coding_agent.md")
-
 REASONING_PROMPT = load_prompt("reasoning_agent.md")
 
 
@@ -56,8 +54,6 @@ reasoning_llm = ChatOllama(
 # ==========================================
 # 3. Define Shared State
 # ==========================================
-
-
 class AgentState(TypedDict):
     question: str
     task_type: Literal["CODING", "GENERAL", ""]
@@ -67,13 +63,14 @@ class AgentState(TypedDict):
 # ==========================================
 # 4. Classification Node
 # ==========================================
-
-
 def classify_question(state: AgentState) -> dict:
     """Classifies the user's question using Qwen 0.5B."""
 
     print("\n[Qwen 2.5 0.5B] Classifying question...")
 
+    # LLMs provide 2 options to process questions.
+    # We can `invoke` or `stream` the response the LLM provides.
+    # Invoke is one shot response, whereas streaming is chunked response used in Chatbots.
     response = classifier_llm.invoke(
         [
             ("system", CLASSIFIER_PROMPT),
@@ -103,8 +100,6 @@ def classify_question(state: AgentState) -> dict:
 # ==========================================
 # 5. Coding Agent Node
 # ==========================================
-
-
 def coding_agent(state: AgentState) -> dict:
     """Uses Qwen Coder 3B to answer programming questions."""
 
@@ -137,8 +132,6 @@ def coding_agent(state: AgentState) -> dict:
 # ==========================================
 # 6. General Reasoning Agent Node
 # ==========================================
-
-
 def reasoning_agent(state: AgentState) -> dict:
     """Uses DeepSeek R1 1.5B to answer general questions."""
 
@@ -171,8 +164,6 @@ def reasoning_agent(state: AgentState) -> dict:
 # ==========================================
 # 7. Conditional Routing
 # ==========================================
-
-
 def route_question(
     state: AgentState,
 ) -> Literal["coding", "general"]:
@@ -192,7 +183,6 @@ def route_question(
 # ==========================================
 # 8. Build LangGraph Workflow
 # ==========================================
-
 builder = StateGraph(AgentState)
 
 # Register nodes
@@ -219,17 +209,13 @@ builder.add_edge("reasoning_agent", END)
 # ==========================================
 # 9. Compile Graph
 # ==========================================
-
 graph = builder.compile()
 
 
 # ==========================================
 # 10. Execute Agent
 # ==========================================
-
-
 def run_agent(question: str):
-
     print("\n" + "=" * 50)
     print("STARTING MULTI-MODEL AGENT")
     print("=" * 50)
@@ -257,7 +243,6 @@ def run_agent(question: str):
 # ==========================================
 # 11. Main Execution
 # ==========================================
-
 if __name__ == "__main__":
     # Test 1: Coding question
     run_agent("Explain recursion in Python with a working example.")
