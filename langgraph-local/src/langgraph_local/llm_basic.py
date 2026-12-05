@@ -1,7 +1,8 @@
 from pathlib import Path
 from typing import Literal, TypedDict
 
-# LangGraph is built on top of LangChain, thus we are able to access LangChain functions inside LangGraph
+# LangGraph can integrate with LangChain components
+# Thus we are able to access LangChain functions inside LangGraph
 from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, StateGraph
 

@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import TypedDict
 
 from langchain_core.messages import HumanMessage
@@ -7,29 +8,10 @@ from langgraph.graph import END, START, StateGraph
 llm = ChatOllama(
     model="qwen2.5:0.5b",
     temperature=0,
+    repeat_penalty=1.2,
 )
 
-SYSTEM_PROMPT = """
-You are a helpful, intelligent, and knowledgeable AI assistant.
-
-Your goal is to provide accurate, clear, and useful answers.
-
-Guidelines:
-- Understand the user's intent before answering.
-- Answer the question directly.
-- Explain complex topics step by step.
-- Use examples whenever helpful.
-- Use headings, bullet points, and code blocks when appropriate.
-- For programming questions, provide readable and practical code.
-- Never invent facts or pretend to know something.
-- Acknowledge uncertainty when necessary.
-- Avoid unnecessary repetition and filler.
-- Adapt explanations to the user's knowledge level.
-- Be professional, friendly, and conversational.
-
-Provide detailed answers when necessary, but prioritize
-clarity, accuracy, and usefulness over response length.
-"""
+SYSTEM_PROMPT = (Path(__file__).parent / "prompt.md").read_text().strip()
 
 
 class AgentState(TypedDict):
@@ -91,6 +73,6 @@ agent = builder.compile()
 name = input("Enter your name: ")
 my_question = input(f"Ask Something to AI {name}:\n")
 
-while my_question != "exit":
+while my_question != "exit" and my_question != "quit":
     agent.invoke({"messages": my_question})
     my_question = input(f"Ask Something to AI {name}:\n")
