@@ -113,12 +113,6 @@ builder.add_edge("tools", "our_agent")
 graph = builder.compile()
 
 result = graph.invoke(
-    {
-        "messages": [
-            HumanMessage(
-                content="Add 3 and 4. Add 23 & 45. Multiply 23 by 53."
-            )
-        ]
-    }
+    {"messages": [HumanMessage(content="Add 3 and 4. Add 23 & 45. Multiply 23 by 53.")]}
 )
 print(result["messages"][-1].content)

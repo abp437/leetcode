@@ -5,12 +5,12 @@ from abc import ABC, abstractmethod
 class Counter(ABC):
     @abstractmethod
     def increment(self, amount: int = 1) -> None:
-        pass
+        ...
 
     @property
     @abstractmethod
     def count(self) -> int:
-        pass
+        ...
 
 
 class SimpleCounter(Counter):
