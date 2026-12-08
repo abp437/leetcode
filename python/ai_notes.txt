@@ -1,0 +1,19 @@
+An LLM is a very large Neural Network which is based on transformer architecture and runs on tokens and billed on token consumption.
+Bare LLMs need prompts to produce result. It might be system prompt and/or user prompts.
+As we think of it, an LLM is just a big file which has a big neural network and input processing and output prediction capabilities in it. Nothing more.
+We can run small LLMs with a few billion params on local using Ollama provided our computer supports it.
+LLMs have Context Windows which basically tells us how much data can it process within a single prompt. It could be from 128K upto a million tokens for larger LLMs.
+
+Context Windows of AI Agents like ChatGPT are generally implemented in a sliding manner. Since an LLM is fundamentally a probabilistic next-token prediction system. Due to the inherent generative nature of LLMs, when things roll out of the Context Window, LLMs might start to hallucinate and generate content which might not be relevant or might go into an infinite loop which I have experienced when using locally hosted models using Ollama.
+Attaching more things like tools, RAG Pipeline, Harness converts a bare LLM to an AI Agent.
+Please note, that Context is not equals to Memory. Context Window tells what the model can currently process. Memory is how an application retains info.
+
+System Prompts generally occupy a high-priority position in the instruction hierarchy. System Prompts are instructions given to LLMs, whereas User prompts are the queries which are submitted by the user along with the System Prompt to the LLM.
+Larger Prompts and even specifications are given in Markdown files. System and User are roles supported for Prompting. However modern LLMs don't just rely on System and User prompts, they now support system, developer, user, assistant, tool roles for prompting.
+Makrdown is a very important language to an LLM just like YAML is a very important language for Infrastructure as Code.
+System Prompt has to be the strongest makrdown file because it acts as the first level of Guardrail to any LLM based interaction of a user. Few shot prompting is recommended for System Prompts a lot.
+System Prompt is like giving an identity to the LLM like what the role of the LLM is, what it should do and what it shouldn't do.
+This is what we call Prompt Engineering and is the first level of Guardrail. It might prevent an AI Agent from going out of context and even rogue.
+
+Attaching tools to LLMs is like attaching actions to an LLM which essentially is attaching user defined functions to LLMs which will help it to execute tasks which it can't inherently execute. Executing a task via a tool is called tool call.
+LLM + RAG Pipeline + Tools = An AI Agent

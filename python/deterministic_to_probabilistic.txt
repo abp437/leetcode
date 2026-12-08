@@ -1,0 +1,12 @@
+Let's Study AI & Agents.
+An LLM is a very large Neural Network which is based on transformer architecture and runs on tokens and billed on token consumption.
+An LLM is fundamentally a probabilistic next-token prediction system. Given a text input, it gives a text output. It has turned the world of Software Engineering from Deterministic to Probabilistic.
+Programming has been deterministic for many years. But with the advent of LLMs, it has become probabilistic.
+All efforts of Prompt Engineering, Context Engineering, Agent Engineering, and Harness Engineering are all different approaches to making probabilistic systems behave more predictably, reliably, and reproducibly.
+They're essentially attempts to impose structure, constraints, and control over a fundamentally probabilistic computational system. LLM doesn't become deterministic, the environment needs to become.
+LLM which is the brain of all of it composes only about 20% of the whole system engineered around it.
+Engineering is shifting towards controlling uncertainty. We cannot control what the model thinks, but we can control what information it receives, what actions it can take, how its outputs are validated, and how failures are handled. That's why concepts of Linear Algebra, Probability, Calculus has become important and will become even more important in the coming years.
+So, the myth of you don't need to know math to become a software engineer is now dead. Math is returning big time.
+This isn't the first time that such a shift is happening, we've been through moving from levels of abstraction earlier as well, from assembly to high level languages, from compiled to interpreted languages, etc. This is just the evolution of software to the next level just like the earlier ones.
+Just like writing a for loop is like second nature to experienced programmers, the next generation of engineers will have controlling uncertainty of such AI enabled systems as their second nature.
+The software of the future which is gonna be built is gonna be solving much more complex problems and a very exciting era of software products AI engineering and Software Engineering lies ahead!
