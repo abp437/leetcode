@@ -35,3 +35,12 @@ Langfuse is an Observability tool which helps in debugging an app which has many
 
 AI can build any kind of code based software application. AI can't build Agents and that's what engineers are doing right now.
 This is a bare minimum of Agentic System Design.
+
+AI, Harness, Business & Humanity:
+The biggest analogy of the significance of Agent Harness is this. If we have the same model benchmarked on tasks and one setup produces better results than other. What changes? The Harness.
+The Harness is the recipe, the LLM is the ingredient and we ought to have great chefs in tech companies now!
+That's the competitive advantage and we need to think in addition to space and time complexities now like we did in deterministic programming as Agentic systems turn more towards probabilistic outcomes.
+The Harness is the system we build around the model to turn it into a work engine. Harnesses became important when we needed something more than an interactive chatbot. ChatGPT has already solved the chatbot problem, the other emerging chatbots are mostly mimetic and not hugely differentiated. But the needs of software systems is different.
+One business rule which governs most of the software features is to save human time which auto translates to larger and more complex systems in which we have to manage efficiency. So that humans can prioritize & focus on solving advanced or complex problems faced by humans now. Doesn't matter if a segment or a portion of the human population becomes unemployed due to it. This is how humanity has made serious technological progress. Those humans will reinvent themselves to adapt to emerging industries and get back into the workforce. This is the business need being catered by AI Agents and Harnesses.
+For the record, the path in which I was introduced to AI is as follows:
+ChatGPT(Chatbot) => Claude Code(AI assisted development in VSCode) => LangChain => RAG => LangGraph => MCP => AI Agent => Harnesses
