@@ -17,7 +17,7 @@ This is what we call Prompt Engineering and is the first level of Guardrail. It 
 
 Attaching tools to LLMs is like attaching actions to an LLM which essentially is attaching user defined functions to LLMs which will help it to execute tasks which it can't inherently execute. Executing a task via a tool is called tool call.
 LLM + RAG Pipeline + Tools = An AI Agent
-Prime difference between AI Agent and Gen AI(asking questions directly to LLM) is that Gen AI is asking just one shot questions to LLM, but Agents will iterate until the task is completed. There's even a basic level of planning when executing a task as opposed to no planning when a bare LLM generates a response. Human involvement in basic Gen AI is much higher than AI Agent.
+Prime difference between AI Agent and Gen AI(asking questions directly to LLM) is that Gen AI is asking just one shot questions to LLM, but Agents will iterate until the task is completed. There's even a basic level of planning when executing a task as opposed to no planning when a bare LLM generates a response. Human involvement in basic Gen AI is much higher than AI Agent. Earlier, we(humans) were the harness, meaning we had to do a lot of feedback looping which harnesses themselves do now.
 
 Agents to Harnesses:
 When we build a wrapper around an LLM we get an AI Agent.
@@ -25,6 +25,7 @@ But, on the next level, when we build anything around an AI Agent. We get harnes
 Loop Engineering makes our Agent go into feedback loops based on some conditions. The conditions basically rely on completion or failure of the task the agent was supposed to perform. This step really kicks in when there is a complex task to be performed and iterations increase, because a complex task is broken down into multiple ones and then performed step by step iteratively.
 ChatGPT is a general purpose AI Agent, which can have a conversation with us, generate code, search the internet and give us answers. Whereas Claude Code is a Coding Agent which is trained, optimized & geared towards programming & software engineering tasks.
 Harnesses typically consists of multiple AI Agents, each which has their own expertise on the task it's trained and geared towards and loop engineering which reiterates the steps. Because of expertise, multiple agents will be encouraged to communicate and co-ordinate with each other to completely execute a complex task specified by the user.
+In simplest words, harness is a piece of software which facilitates the tool calls and handles looping and orchestration.
 Agents communicate with each other using Agent-to-Agent -> A2A protocol. When we connect multiple agents we step into Orchestration and Graph Engineering.
 This is what we call as Agentic AI. It relies heavily on planning and on multiple coordinated loops, because every agent has it's own set of tools as well.
 Direct human interaction is the least in Agentic AI, with the prime focus being on giving a goal to accomplish to the Agentic system and letting the system perform it until the goal is accomplished.
@@ -44,3 +45,21 @@ The Harness is the system we build around the model to turn it into a work engin
 One business rule which governs most of the software features is to save human time which auto translates to larger and more complex systems in which we have to manage efficiency. So that humans can prioritize & focus on solving advanced or complex problems faced by humans now. Doesn't matter if a segment or a portion of the human population becomes unemployed due to it. This is how humanity has made serious technological progress. Those humans will reinvent themselves to adapt to emerging industries and get back into the workforce. This is the business need being catered by AI Agents and Harnesses.
 For the record, the path in which I was introduced to AI is as follows:
 ChatGPT(Chatbot) => Claude Code(AI assisted development in VSCode) => LangChain => RAG => LangGraph => MCP => AI Agent => Harnesses
+
+The Context:
+Context Engineering is a small field like Prompt Engineering which is used to get better results from the Harness & Models.
+Context Engineering includes Tool call, MCP & RAG. For the purpose of managing cnotext more efficiently.
+Context generally is all the input tokens of one call to the model: system prompt, tool definitions and messages selected from the transcript.
+Context is composed of units of messages:
+  system - Added to the context by the harness. Instructions to the model.
+  user - Written by the human, or by the harness on it's behalf.
+  assistant - Written by the model only. It's the output of one call: thinking, text & tool calls.
+  toolResult - Written by the harness after running a tool. Holds the tool's output(or error), matched to it's tool call by the ID.
+The 2 which are really important are the system and the toolResult message.
+There are events inside it, such as thinking event, text event, tool call event, done event.
+Then some contexts are written by model, some by harness, one by human. Model emits special tokens because of tool use.
+Model doesn't execute it, harness also has execution capabilities. Model just has text generation capabilities.
+
+Calls, Turns and the Gap:
+Minimal Harness Responsibilities include to execute tool calls, and report the tool call results to the API providers. Inject messages into the gaps.
+Whenever the Agentic loop is running, it should have a final validation loop as well, which finally drives the harness to the halting state.
