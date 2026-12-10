@@ -26,6 +26,8 @@ With the help of it, we can build AI Agents. Because the most important parts of
 LangChain has got many prebuilt tools which we can attach to our Agents such as Web Search, Custom DB access, Local file Access, etc.
 Some of the important parts of LangChain includes Embeddings, Vetcor DB acccess, Agent Memory, Tool attachment, Model swap flexibility, SDK, Retrievers, Output Parsers, Chain Composition.
 LangChain provides LCEL (LangChain Expression Language) - a way to compose chains and runnable components.
+When LangChain starts hitting limitations, LangGraph comes into play.
+LangChain can handle single workflow mostly related to Chatbots, LangGraph can handle multiple workflows with complex iterative loops.
 
 Prompt Engineering:
 Provides the first layer of context to an LLM.
@@ -37,6 +39,21 @@ Types of Prompt Engineering techniques includes:
 System Prompt often defines the role, characteristic of the Agent and are hard rules to follow and instruction set by the Agent.
 The rule of thumb is better prompts equals better results.
 It's not always the case that we choose one size fits all rule for technique of prompting. Each technique of prompt chosen needs to be based on the type of problem it's intended to solve.
+
+VectorDB:
+Configuring a Vector store is very important, because it eases the burden of the query from the developer and sets it up on the database.
+Chunk overlap allows the Vector store to not lose context due to overlaps.
+We might require different chunking strategies based on the use case, like Legal docs will have a different strategy than onboarding documentation.
+
+MCP:
+Traditional APIs expose endpoints that require you to understand implementation details.
+An MCP Server like all other servers will have to process requests. Instead of exposing API endpoints like our back end servers do, MCP servers expose tools.
+Doesn't just expose tools. It provides self describing interfaces which AI agents can understand and use autonomously.
+Unlike traditional APIs, MCP puts the burden on the AI Agent than the developer.
+So, when we start an MCP server, an instance starts and establishes a connection with the AI Agent.
+FastMCP is a framework/SDK for building MCP servers and clients. Here the AI Agent will query another MCP server to get the data.
+So, MCP is mostly designed for Agent to MCP Server query. Similarly, when we design our own MCP server, we will have to expose tools, we will make it such that external AI Agents will be able to access data through querying our MCP Server via the exposed tools. In this case the AI Agents serve as the MCP Clients.
+We can extend LangGraph with external tools.
 
 Agents to Harnesses:
 When we build a wrapper around an LLM we get an AI Agent.
