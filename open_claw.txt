@@ -1,0 +1,72 @@
+OpenClaw is an open-source, self-hosted AI agent platform that lets you run an AI assistant capable of interacting with apps, executing tasks, managing workflows, and automating activities on your own devices.
+OpenClaw can run on your own laptop or computer, giving you a self-hosted AI assistant.
+Interacts with apps: Through messaging platforms and integrations.
+Automates tasks: Such as managing files, browsing, and executing workflows.
+OpenClaw has native support for Ollama, so you can connect the models you have already downloaded and run them locally without needing an OpenAI or Anthropic API key.
+Ollama runs on localhost:11434
+
+OpenClaw + Ollama as having your own personal AI employee running on your laptop.
+Ollama = The intelligence (local AI models).
+OpenClaw = The agent that connects the AI to tools, apps, files and workflows.
+Your laptop = The environment where tasks can be performed.
+
+You can run multiple independent AI agents on the same laptop, each specializing in a particular responsibility, all managed through a single OpenClaw Gateway.
+Imagine running these six agents:
+
+Personal Assistant:
+  Receives your instructions.
+  Manages your priorities.
+  Delegates work to other agents.
+
+File Management Agent:
+  Organizes documents.
+  Finds files.
+  Extracts information from PDFs.
+
+Productivity Agent:
+  Maintains tasks.
+  Creates daily plans.
+  Tracks pending activities.
+
+Coding Agent:
+  Reviews code.
+  Helps debug projects.
+  Runs approved development workflows.
+
+Research Agent:
+  Researches topics.
+  Summarizes websites.
+  Maintains research notes.
+
+Email Agent:
+  Summarizes emails.
+  Drafts responses.
+  Tracks follow-ups.
+
+Openclaw, like Ollama also provides a CLI commands.
+
+# Create personal assistant
+openclaw agents add personal
+
+# Create file manager
+openclaw agents add files
+
+# Create coding assistant
+openclaw agents add coding
+
+# Create research assistant
+openclaw agents add research
+
+# List configured agents
+openclaw agents list
+
+We can talk with OpenClaw on WhatsApp/Telegram/Slack. But I use WhatsApp extensively.
+Difference between an Assistant & Agent:
+AI Assistant: It's an advisor, tells you what to do. You do the work.
+AI Agent: It's a small bot, it plans and performs the work using authorized tools.
+
+The architecture of OpenClaw is:
+We interact with OpenClaw gateway through WhatsApp.
+OpenClaw provides a gateway through which it can interact with all the personal agents we have developed for our usage.
+Each personal agent operates independently.
+Each personal agent possesses an LLM operating at it's background.
